@@ -9,3 +9,6 @@ baseFontWeight = 600
 
 [browser]
 gatherUsageStats = false
+
+[client]
+showSidebarNavigation = false

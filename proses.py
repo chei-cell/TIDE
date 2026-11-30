@@ -43,6 +43,15 @@ def sidebar():
         unsafe_allow_html=True,
     )
     with st.sidebar:
+        st.page_link("app.py", label="app")
+        st.page_link("pages/susun_jadwal.py", label="Susun Jadwal")
+        st.page_link("pages/hasil_jadwal.py", label="Hasil Jadwal")
+        st.page_link("pages/ekspor.py", label="Ekspor")
+        st.page_link("pages/chatbot_cuaca.py", label="Chatbot")
+        st.page_link("pages/riwayat.py", label="Riwayat")
+        st.page_link("pages/akun_saya.py", label="Akun Saya")
+        st.page_link("pages/tentang_tide.py", label="Tentang Tide")
+        st.divider()
         if st.session_state.pengguna:
             st.markdown(f"👤 Masuk sebagai **{st.session_state.pengguna}**")
             hasil = st.session_state.hasil
