@@ -43,7 +43,7 @@ def sidebar():
         unsafe_allow_html=True,
     )
     with st.sidebar:
-        st.page_link("app.py", label="app")
+        st.page_link("app.py", label="APP")
         st.page_link("pages/susun_jadwal.py", label="Susun Jadwal")
         st.page_link("pages/hasil_jadwal.py", label="Hasil Jadwal")
         st.page_link("pages/ekspor.py", label="Ekspor")
