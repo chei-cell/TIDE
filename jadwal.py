@@ -150,7 +150,10 @@ def rangkai_hasil(pengguna, lokasi, tanggal, per_jam, harian, mulai_menit, seles
 
     skor_jenis = skor_semua_jenis(per_jam)
     jadwal, tidak_muat = susun_jadwal(kegiatan, skor_jenis, mulai_efektif, selesai_menit)
-
+    for j in jadwal:
+        c = per_jam[j["mulai_menit"] // 60]
+        j["cuaca"] = f"{c['kondisi']}, {c['suhu']} °C, hujan {c['hujan']}%"
+        
     sekarang = datetime.now()
     return {
         "id": sekarang.strftime("%Y%m%d%H%M%S%f"),
