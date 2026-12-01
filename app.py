@@ -17,17 +17,17 @@ with kanan:
 
 pengguna = st.session_state.pengguna
 if pengguna:
-    st.success(f"Halo, **{pengguna}**! Anda sudah login.")
-    st.page_link(HALAMAN_SUSUN, label="Mulai susun jadwal hari ini", icon="🗓️")
+    st.success(f"Halo, **{pengguna}**! kamu udah login wehh!.")
+    st.page_link(HALAMAN_SUSUN, label="Yuk susun jadwal hari ini", icon="🗓️")
 
     st.markdown("### Cara menggunakan TIDE")
     c1, c2, c3 = st.columns(3)
     c1.markdown("**1. Isi kegiatan**\n\nKota, tanggal, jam mulai-selesai, lalu daftar kegiatan "
-                "beserta jenis, durasi, dan prioritasnya.")
-    c2.markdown("**2. Lihat jadwal**\n\nTIDE menyusun jam terbaik untuk tiap kegiatan, "
-                "lengkap dengan ringkasan cuaca, grafik, dan penjelasan AI.")
+                "beserta jenis, durasi, dan prioritasnya yee.")
+    c2.markdown("**2. Lihat jadwal**\n\nTIDE menyusun jam paling josjis untuk tiap kegiatan, "
+                "lengkap dengan ringkasan cuaca, grafik, dan penjelasan kalo kmu tanya AI.")
     c3.markdown("**3. Tanya dan simpan**\n\nTanya chatbot cuaca, lalu unduh ringkasan di halaman Ekspor (PDF, Excel, JSON). "
-                "Semua jadwal tersimpan di Riwayat.")
+                "Semua jadwal tersimpan di Riwayat (kece kan gue).")
     st.stop()
 
 st.markdown("### Masuk ke TIDE")
@@ -61,4 +61,3 @@ with tab_daftar:
             st.rerun()
         except ValueError as e:
             st.error(str(e))
-    st.caption("mohon jangan memakai password yang sama dengan akun penting Anda.")
