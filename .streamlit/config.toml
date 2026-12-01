@@ -7,8 +7,5 @@ textColor = "#2B4C93"
 baseFontSize = 17
 baseFontWeight = 600
 
-[browser]
-gatherUsageStats = false
-
 [client]
 showSidebarNavigation = false
