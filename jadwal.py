@@ -127,7 +127,6 @@ def susun_jadwal(kegiatan, skor_jenis, mulai_menit, selesai_menit):
     return quick_sort(jadwal, "mulai_menit", menaik=True), tidak_muat
 
 def jam_dalam_rentang(mulai_menit, selesai_menit):
-    """Jam-jam (0-23) yang tersentuh rentang waktu. 07:30-09:15 -> [7, 8, 9]."""
     akhir = min(24, int(math.ceil(selesai_menit / 60)))
     return list(range(mulai_menit // 60, akhir))
 
@@ -150,7 +149,6 @@ def min_aman(nilai_list):
     return round(min(isi), 1)
 
 def kondisi_terbanyak(per_jam, daftar_jam):
-    """Hitung frekuensi kondisi cuaca dengan DICTIONARY, kembalikan yang paling sering."""
     hitung = {}
     for j in daftar_jam:
         k = per_jam[j]["kondisi"]
@@ -162,7 +160,6 @@ def kondisi_terbanyak(per_jam, daftar_jam):
     return terbaik or "Tidak diketahui"
 
 def cuaca_rentang(per_jam, mulai_menit, selesai_menit):
-    """Cuaca singkat pada jam kegiatan, misalnya 'Cerah berawan, 27.5 °C, peluang hujan maks 20%'."""
     daftar_jam = jam_dalam_rentang(mulai_menit, selesai_menit)
     suhu = rata2([per_jam[j]["suhu"] for j in daftar_jam])
     hujan = maks([per_jam[j]["hujan"] for j in daftar_jam])
@@ -174,7 +171,6 @@ def cuaca_rentang(per_jam, mulai_menit, selesai_menit):
     return ", ".join(bagian)
 
 def ringkas_cuaca(per_jam, harian, mulai_menit, selesai_menit):
-    """Ringkasan cuaca untuk rentang waktu hari itu (dictionary) + kalimat ringkasan."""
     daftar_jam = jam_dalam_rentang(mulai_menit, selesai_menit)
     luar = skor_semua_jenis(per_jam)["Luar ruangan"]
 
@@ -219,7 +215,6 @@ def ringkas_cuaca(per_jam, harian, mulai_menit, selesai_menit):
 
 
 def kalimat_cuaca(c):
-    """Ringkasan cuaca dalam kalimat (tanpa AI, dengan if/elif)."""
     kalimat = [f"Secara umum {c['kondisi_umum'].lower()}, suhu {c['suhu_min']}-{c['suhu_maks']} °C."]
     if c["jam_rawan_hujan"]:
         kalimat.append(f"Rawan hujan sekitar jam {c['jam_rawan_hujan'][0]}"
@@ -294,7 +289,6 @@ def tabel_jadwal(hasil):
     return pd.DataFrame(baris)
 
 def ringkasan_untuk_ai(hasil):
-    """Data ringkas (hasil olahan) yang dikirim ke AI, bukan data mentah."""
     jadwal = []
     for j in hasil["jadwal"]:
         jadwal.append(f"{j['mulai']}-{j['selesai']} {j['nama']} ({j['jenis']}, prioritas {j['prioritas']}, "
