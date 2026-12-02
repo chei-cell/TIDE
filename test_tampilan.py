@@ -78,6 +78,20 @@ def test_halaman_hasil_jadwal():
     app = buka_halaman("pages/hasil_jadwal.py", hasil)
     assert len(app.dataframe) == 1 and len(app.dataframe[0].value) == 3
 
+def test_pie_chart():
+    import matplotlib.pyplot as plt
+    import grafik
+    hasil = contoh_hasil()                    
+    data = grafik.data_pie(hasil)
+    assert data[-1] == {"label": "Di luar jadwal", "menit": 840 - 225, "jam": ""}
+    total = 0
+    for d in data:
+        total += d["menit"]
+    assert total == 840
+    plt.close(grafik.grafik_pie(hasil))
+    plt.close(grafik.grafik_cuaca(hasil))
+    assert grafik.ke_png(grafik.grafik_cuaca(hasil)).read(4) == b"\x89PNG"
+
 
 if __name__ == "__main__":
     print("Selesai. Gagal:", jalankan_tes(globals()))
