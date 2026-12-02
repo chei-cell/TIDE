@@ -10,19 +10,23 @@ st.caption(TAGLINE)
 
 hasil = butuh_hasil()
 st.subheader(f"Jadwal {hasil['tanggal']} di {hasil['label_kota']}")
-st.caption(f"Rentang hari {hasil['jam_mulai']}-{hasil['jam_selesai']}. Dibuat {hasil['dibuat']}.")
+st.caption(f"Rentang hari {hasil['jam_mulai']}-{hasil['jam_selesai']}.")
 
 c = hasil["cuaca"]
 st.markdown("### ☁️ Ringkasan cuaca")
 st.info(c["teks"])
+st.markdown("""
+<style>
+[data-testid="stMetricValue"] { font-size: 1.5rem; }
+[data-testid="stMetricValue"] div { white-space: normal; overflow: visible; }
+</style>
+""", unsafe_allow_html=True)
 m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("Kondisi umum", c["kondisi_umum"])
 m2.metric("Suhu", f"{c['suhu_min']}-{c['suhu_maks']} °C")
 m3.metric("Peluang hujan maks", f"{c['hujan_maks']}%")
 m4.metric("UV maks", c["uv_maks"])
 m5.metric("PM2.5 rata-rata", c["pm25_rata2"] if c["pm25_rata2"] is not None else "tidak ada")
-st.caption(f"Matahari terbit {c['matahari_terbit']}, terbenam {c['matahari_terbenam']}. "
-           f"Jam terbaik untuk di luar: {', '.join(c['jam_terbaik_luar_ruangan']) or '-'}.")
 
 st.markdown("### 🗓️ Jadwal yang Disarankan")
 for cat in hasil["catatan"]:
