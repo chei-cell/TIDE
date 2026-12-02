@@ -134,6 +134,20 @@ def test_tabel_jadwal():
     df = tabel_jadwal(contoh_hasil())
     assert list(df.columns)[:3] == ["Jam", "Kegiatan", "Jenis"] and len(df) == 3
 
+def test_ringkasan_cuaca():
+    hasil = contoh_hasil()                                    # hujan jam 13 dan 14
+    c = hasil["cuaca"]
+    assert c["jam_rawan_hujan"] == ["13:00", "14:00"] and c["hujan_maks"] == 90
+    assert "Rawan hujan" in c["teks"] and c["matahari_terbit"] == "05:20"
+    assert c["kondisi_umum"] == "Cerah berawan"
+    assert "°C" in hasil["jadwal"][0]["cuaca"]
+
+def test_ringkasan_untuk_ai():
+    from jadwal import ringkasan_untuk_ai
+    r = ringkasan_untuk_ai(contoh_hasil())
+    assert len(r["cuaca_per_jam"]) == 24 and len(r["jadwal"]) == 3
+    assert "teks" not in r["ringkasan_cuaca"]
+
 
 if __name__ == "__main__":
     print("Selesai. Gagal:", jalankan_tes(globals()))
