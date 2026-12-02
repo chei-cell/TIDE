@@ -126,6 +126,117 @@ def susun_jadwal(kegiatan, skor_jenis, mulai_menit, selesai_menit):
         jadwal.append(isi_jadwal(k, awal * MENIT_SLOT, hasil["rata2"]))
     return quick_sort(jadwal, "mulai_menit", menaik=True), tidak_muat
 
+def jam_dalam_rentang(mulai_menit, selesai_menit):
+    """Jam-jam (0-23) yang tersentuh rentang waktu. 07:30-09:15 -> [7, 8, 9]."""
+    akhir = min(24, int(math.ceil(selesai_menit / 60)))
+    return list(range(mulai_menit // 60, akhir))
+
+def rata2(nilai_list):
+    isi = [v for v in nilai_list if v is not None]
+    if not isi:
+        return None
+    return round(sum(isi) / len(isi), 1)
+
+def maks(nilai_list):
+    isi = [v for v in nilai_list if v is not None]
+    if not isi:
+        return None
+    return round(max(isi), 1)
+
+def min_aman(nilai_list):
+    isi = [v for v in nilai_list if v is not None]
+    if not isi:
+        return None
+    return round(min(isi), 1)
+
+def kondisi_terbanyak(per_jam, daftar_jam):
+    """Hitung frekuensi kondisi cuaca dengan DICTIONARY, kembalikan yang paling sering."""
+    hitung = {}
+    for j in daftar_jam:
+        k = per_jam[j]["kondisi"]
+        hitung[k] = hitung.get(k, 0) + 1
+    terbaik = None
+    for k, n in hitung.items():
+        if terbaik is None or n > hitung[terbaik]:
+            terbaik = k
+    return terbaik or "Tidak diketahui"
+
+def cuaca_rentang(per_jam, mulai_menit, selesai_menit):
+    """Cuaca singkat pada jam kegiatan, misalnya 'Cerah berawan, 27.5 °C, peluang hujan maks 20%'."""
+    daftar_jam = jam_dalam_rentang(mulai_menit, selesai_menit)
+    suhu = rata2([per_jam[j]["suhu"] for j in daftar_jam])
+    hujan = maks([per_jam[j]["hujan"] for j in daftar_jam])
+    bagian = [kondisi_terbanyak(per_jam, daftar_jam)]
+    if suhu is not None:
+        bagian.append(f"{suhu} °C")
+    if hujan is not None:
+        bagian.append(f"peluang hujan maks {int(hujan)}%")
+    return ", ".join(bagian)
+
+def ringkas_cuaca(per_jam, harian, mulai_menit, selesai_menit):
+    """Ringkasan cuaca untuk rentang waktu hari itu (dictionary) + kalimat ringkasan."""
+    daftar_jam = jam_dalam_rentang(mulai_menit, selesai_menit)
+    luar = skor_semua_jenis(per_jam)["Luar ruangan"]
+
+    jam_hujan = []                           
+    for j in daftar_jam:
+        if per_jam[j]["hujan"] is not None and per_jam[j]["hujan"] >= 50:
+            jam_hujan.append(f"{j:02d}:00")
+
+    uv_tertinggi = None
+    for j in daftar_jam:
+        uv = per_jam[j]["uv"]
+        if uv is not None and (uv_tertinggi is None or uv > per_jam[uv_tertinggi]["uv"]):
+            uv_tertinggi = j
+
+    peringkat = []                                   
+    for j in daftar_jam:
+        peringkat.append({"jam": j, "skor": luar[j]})
+    jam_terbaik = []
+    for r in quick_sort(peringkat, "skor")[:3]:
+        jam_terbaik.append(f"{r['jam']:02d}:00 (skor {r['skor']})")
+
+    curah = [per_jam[j]["curah_mm"] for j in daftar_jam if per_jam[j]["curah_mm"] is not None]
+    c = {
+        "kondisi_umum": kondisi_terbanyak(per_jam, daftar_jam),
+        "suhu_min": min_aman([per_jam[j]["suhu"] for j in daftar_jam]),
+        "suhu_maks": maks([per_jam[j]["suhu"] for j in daftar_jam]),
+        "terasa_maks": maks([per_jam[j]["terasa"] for j in daftar_jam]),
+        "kelembapan_rata2": rata2([per_jam[j]["kelembapan"] for j in daftar_jam]),
+        "hujan_maks": int(maks([per_jam[j]["hujan"] for j in daftar_jam]) or 0),
+        "jam_rawan_hujan": jam_hujan,
+        "curah_total_mm": round(sum(curah), 1),
+        "uv_maks": maks([per_jam[j]["uv"] for j in daftar_jam]),
+        "jam_uv_maks": f"{uv_tertinggi:02d}:00" if uv_tertinggi is not None else None,
+        "angin_maks": maks([per_jam[j]["angin"] for j in daftar_jam]),
+        "pm25_rata2": rata2([per_jam[j]["pm25"] for j in daftar_jam]),
+        "matahari_terbit": harian.get("matahari_terbit"),
+        "matahari_terbenam": harian.get("matahari_terbenam"),
+        "jam_terbaik_luar_ruangan": jam_terbaik,
+    }
+    c["teks"] = kalimat_cuaca(c)
+    return c
+
+
+def kalimat_cuaca(c):
+    """Ringkasan cuaca dalam kalimat (tanpa AI, dengan if/elif)."""
+    kalimat = [f"Secara umum {c['kondisi_umum'].lower()}, suhu {c['suhu_min']}-{c['suhu_maks']} °C."]
+    if c["jam_rawan_hujan"]:
+        kalimat.append(f"Rawan hujan sekitar jam {c['jam_rawan_hujan'][0]}"
+                       + (f" sampai {c['jam_rawan_hujan'][-1]}" if len(c["jam_rawan_hujan"]) > 1 else "")
+                       + f" (peluang maks {c['hujan_maks']}%).")
+    elif c["hujan_maks"] >= 30:
+        kalimat.append(f"Ada kemungkinan hujan ringan (peluang maks {c['hujan_maks']}%).")
+    else:
+        kalimat.append("Kemungkinan besar tidak hujan.")
+    if c["uv_maks"] is not None and c["uv_maks"] >= 8:
+        kalimat.append(f"UV sangat tinggi sekitar jam {c['jam_uv_maks']}, hindari terik matahari.")
+    if c["pm25_rata2"] is not None and c["pm25_rata2"] >= 35:
+        kalimat.append("Kualitas udara kurang baik.")
+    if c["jam_terbaik_luar_ruangan"]:
+        kalimat.append("Jam terbaik untuk di luar: " + c["jam_terbaik_luar_ruangan"][0].split(" ")[0] + ".")
+    return " ".join(kalimat)
+
 def rangkai_hasil(pengguna, lokasi, tanggal, per_jam, harian, mulai_menit, selesai_menit, kegiatan,
                   sekarang_menit=None):
     if selesai_menit - mulai_menit < MENIT_SLOT:
@@ -151,9 +262,8 @@ def rangkai_hasil(pengguna, lokasi, tanggal, per_jam, harian, mulai_menit, seles
     skor_jenis = skor_semua_jenis(per_jam)
     jadwal, tidak_muat = susun_jadwal(kegiatan, skor_jenis, mulai_efektif, selesai_menit)
     for j in jadwal:
-        c = per_jam[j["mulai_menit"] // 60]
-        j["cuaca"] = f"{c['kondisi']}, {c['suhu']} °C, hujan {c['hujan']}%"
-        
+        j["cuaca"] = cuaca_rentang(per_jam, j["mulai_menit"], j["selesai_menit"])
+
     sekarang = datetime.now()
     return {
         "id": sekarang.strftime("%Y%m%d%H%M%S%f"),
@@ -166,7 +276,7 @@ def rangkai_hasil(pengguna, lokasi, tanggal, per_jam, harian, mulai_menit, seles
         "jadwal": jadwal,
         "tidak_terjadwal": tidak_muat,
         "catatan": catatan,
-        "cuaca": None,                      
+        "cuaca": ringkas_cuaca(per_jam, harian, mulai_menit, selesai_menit),                      
         "per_jam": per_jam,
         "harian": harian,
         "skor_jenis": skor_jenis,
@@ -182,3 +292,31 @@ def tabel_jadwal(hasil):
                       "Prioritas": j["prioritas"], "Durasi": teks_durasi(j["durasi_menit"]),
                       "Skor": j["skor"], "Kategori": j["kategori"], "Cuaca saat itu": j.get("cuaca", "-")})
     return pd.DataFrame(baris)
+
+def ringkasan_untuk_ai(hasil):
+    """Data ringkas (hasil olahan) yang dikirim ke AI, bukan data mentah."""
+    jadwal = []
+    for j in hasil["jadwal"]:
+        jadwal.append(f"{j['mulai']}-{j['selesai']} {j['nama']} ({j['jenis']}, prioritas {j['prioritas']}, "
+                      f"skor {j['skor']} {j['kategori']}; cuaca: {j['cuaca']})")
+    tidak = []
+    for t in hasil["tidak_terjadwal"]:
+        tidak.append(f"{t['nama']} ({teks_durasi(t['durasi_menit'])}, prioritas {t['prioritas']})")
+    cuaca_jam = []
+    for b in hasil["per_jam"]:
+        teks = f"{b['jam']:02d}:00 {b['kondisi']}, {b['suhu']}°C (terasa {b['terasa']}), hujan {b['hujan']}%"
+        teks += f" {b['curah_mm']}mm, angin {b['angin']} km/j, UV {b['uv']}"
+        if b["pm25"] is not None:
+            teks += f", PM2.5 {b['pm25']}"
+        cuaca_jam.append(teks)
+    c = dict(hasil["cuaca"])
+    c.pop("teks", None)
+    return {
+        "kota": hasil["label_kota"], "tanggal": hasil["tanggal"],
+        "rentang_hari": f"{hasil['jam_mulai']}-{hasil['jam_selesai']}",
+        "ringkasan_cuaca": c,
+        "jadwal": jadwal,
+        "tidak_terjadwal": tidak,
+        "catatan": hasil["catatan"],
+        "cuaca_per_jam": cuaca_jam,
+    }
