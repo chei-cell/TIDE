@@ -149,5 +149,27 @@ def test_ringkasan_untuk_ai():
     assert "teks" not in r["ringkasan_cuaca"]
 
 
+def test_saran_cadangan():
+    from cadangan import saran_cadangan
+    from jadwal import ringkasan_untuk_ai
+    teks = saran_cadangan(ringkasan_untuk_ai(contoh_hasil()))
+    assert "payung" in teks and "Lari pagi" in teks
+
+
+def test_chatbot_cadangan():
+    from cadangan import jam_dari_pertanyaan, jawab_aturan
+    from jadwal import ringkasan_untuk_ai
+    r = ringkasan_untuk_ai(contoh_hasil())
+    assert jam_dari_pertanyaan("Jam 3 sore hujan tidak?") == 15
+    assert jam_dari_pertanyaan("kalau 14:00 bagaimana") == 14
+    assert jam_dari_pertanyaan("jam 1 siang") == 13 and jam_dari_pertanyaan("jam 11 siang") == 11
+    assert jam_dari_pertanyaan("hujan tidak hari ini") is None
+    assert "13:00" in jawab_aturan(r, "Perlu bawa payung?")
+    assert "terbenam 17:50" in jawab_aturan(r, "Kapan matahari terbenam?")
+    assert "13:00 Hujan sedang" in jawab_aturan(r, "jam 1 siang gimana?")
+    assert "Lari pagi" in jawab_aturan(r, "Apa jadwal saya?")
+    assert "Maaf" in jawab_aturan(r, "Siapa presiden pertama?")
+
+
 if __name__ == "__main__":
     print("Selesai. Gagal:", jalankan_tes(globals()))
