@@ -1,11 +1,10 @@
 import os
 from datetime import date, datetime
-
+from jadwal import cek_nama_kota, rangkai_hasil, teks_ke_menit  
 import streamlit as st
 
+import riwayat
 from cuaca import ambil_data
-from jadwal import cek_nama_kota, rangkai_hasil, teks_ke_menit
-
 
 NAMA_APP = "TIDE"
 TAGLINE = "Catch the right time, every day"
@@ -90,5 +89,9 @@ def buat_jadwal(kota, tanggal, jam_mulai, jam_selesai, kegiatan):
         sekarang_menit = now.hour * 60 + now.minute
     hasil = rangkai_hasil(st.session_state.pengguna, lokasi, tanggal, per_jam, harian,
                           teks_ke_menit(jam_mulai), teks_ke_menit(jam_selesai), kegiatan, sekarang_menit)
+    riwayat.tambah_atau_perbarui(st.session_state.pengguna, hasil)
     return hasil
 
+
+def simpan_hasil(hasil):
+    riwayat.tambah_atau_perbarui(hasil["pengguna"], hasil)
