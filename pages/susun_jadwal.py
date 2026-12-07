@@ -68,7 +68,7 @@ for kunci in list(st.session_state.keys()):
             ("nama_", "jenis_", "prioritas_", "satuan_", "durasi_")):
         tersimpan[kunci] = st.session_state[kunci]
 
-st.caption("Penyusunan dari proritas tinggi dulu, jika prioritas sama kegiatan yang druasinya lebih lama akan didahulukan")
+st.caption("Penyusunan dari proritas tinggi dulu, jika prioritas sama kegiatan yang durasinya lebih lama akan didahulukan")
 if st.button("Susun jadwal", type="primary", width="stretch"):
     try:
         kegiatan = []
