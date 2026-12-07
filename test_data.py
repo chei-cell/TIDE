@@ -102,6 +102,64 @@ def test_cari_lokasi_indonesia_diutamakan():
         harus_gagal(cuaca.cari_lokasi, "Semarang, Bali")        # tidak ada Semarang di Bali
     finally:
         cuaca.minta_data = asli
+        
+def test_ganti_nama_dan_password():
+    import riwayat
+    path = tmp_file("users.json")
+    path_r = tmp_file("riwayat.json")
+    akun.register("Valine", "abcd", "abcd", path)
+    akun.register("Budi", "efgh", "efgh", path)
+    riwayat.tambah_atau_perbarui("Valine", dict(contoh_hasil(), id="1"), path_r)
+    harus_gagal(akun.ganti_nama, "Valine", "Angela", "salah", path)
+    harus_gagal(akun.ganti_nama, "Valine", "budi", "abcd", path)
+    assert akun.ganti_nama("Valine", "Angela", "abcd", path) == "Angela"
+    riwayat.pindah_pengguna("Valine", "Angela", path_r)
+    assert akun.muat_users(path) == {"Angela": "abcd", "Budi": "efgh"}
+    assert akun.login("angela", "abcd", path) == "Angela"
+    assert riwayat.daftar("Valine", path_r) == [] and riwayat.daftar("Angela", path_r)[0]["pengguna"] == "Angela"
+    harus_gagal(akun.ganti_password, "Angela", "salah", "wxyz", "wxyz", path)
+    harus_gagal(akun.ganti_password, "Angela", "abcd", "wxyz", "wxyq", path)
+    harus_gagal(akun.ganti_password, "Angela", "abcd", "ab", "ab", path)
+    akun.ganti_password("Angela", "abcd", "wxyz", "wxyz", path)
+    assert akun.login("Angela", "wxyz", path) == "Angela"
+    harus_gagal(akun.login, "Angela", "abcd", path)
 
+def test_operasi_stack():
+    from riwayat import isi_dari_atas, keluarkan_id, buang_paling_bawah, peek, pop, push
+    stack = []
+    assert pop(stack) is None and peek(stack) is None
+    for i in ["A", "B", "C", "D"]:
+        push(stack, {"id": i})
+    assert peek(stack)["id"] == "D"
+    assert [h["id"] for h in isi_dari_atas(stack)] == ["D", "C", "B", "A"]
+    assert len(stack) == 4
+    assert keluarkan_id(stack, "B")["id"] == "B" and keluarkan_id(stack, "Z") is None
+    assert [h["id"] for h in stack] == ["A", "C", "D"] 
+    buang_paling_bawah(stack)
+    assert [h["id"] for h in stack] == ["C", "D"] and pop(stack)["id"] == "D"
+    
+def test_riwayat():
+    import riwayat
+    path = tmp_file("riwayat.json")
+    h1 = dict(contoh_hasil(), id="1")
+    riwayat.tambah_atau_perbarui("Valine", h1, path)
+    riwayat.tambah_atau_perbarui("Valine", dict(h1, id="2"), path)
+    riwayat.tambah_atau_perbarui("Budi", dict(h1, id="9"), path)
+    assert [h["id"] for h in riwayat.daftar("Valine", path)] == ["2", "1"]
+    
+    h1["saran"] = "Bawa payung"
+    riwayat.tambah_atau_perbarui("Valine", h1, path)
+    
+    assert [h["id"] for h in riwayat.daftar("Valine", path)] == ["1", "2"] 
+    
+    assert riwayat.ambil("Valine", "1", path)["saran"] == "Bawa payung"
+    assert riwayat.hapus("Valine", "1", path) and not riwayat.hapus("Valine", "1", path)
+    assert [h["id"] for h in riwayat.daftar("Valine", path)] == ["2"] and len(riwayat.daftar("Budi", path)) == 1
+    for i in range(riwayat.MAKS_PER_PENGGUNA + 3):
+        riwayat.tambah_atau_perbarui("Cici", dict(h1, id=str(100 + i)), path)
+    milik = riwayat.daftar("Cici", path)
+    assert len(milik) == riwayat.MAKS_PER_PENGGUNA
+    assert milik[0]["id"] == "122" and milik[-1]["id"] == "103" 
+    
 if __name__ == "__main__":
     print("Selesai. Gagal:", jalankan_tes(globals()))
