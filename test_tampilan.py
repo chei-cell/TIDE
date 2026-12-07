@@ -93,5 +93,63 @@ def test_pie_chart():
     assert grafik.ke_png(grafik.grafik_cuaca(hasil)).read(4) == b"\x89PNG"
 
 
+def test_saran_jika_ai_mati():
+    from jadwal import ringkasan_untuk_ai
+    matikan_ai()
+    teks, sumber, catatan = ai.saran_ai(ringkasan_untuk_ai(contoh_hasil()))
+    assert sumber == ai.NAMA_CADANGAN and "Lari pagi" in teks
+    assert "GEMINI_API_KEY" in catatan and "Unsloth Studio" in catatan        
+
+
+def test_chatbot_jika_ai_mati():
+    from jadwal import ringkasan_untuk_ai
+    matikan_ai()
+    r = ringkasan_untuk_ai(contoh_hasil())
+    teks, sumber, catatan = ai.tanya_ai(r, [{"role": "user", "content": "Halo"}], "Suhunya berapa?")
+    assert sumber == ai.NAMA_CADANGAN and "27.0" in teks
+
+
+class JawabanPalsu:
+    """Pengganti jawaban requests.post, supaya tes tidak butuh internet, API key, atau Unsloth Studio."""
+    def __init__(self, kode, isi):
+        self.status_code = kode
+        self.isi = isi
+        self.text = str(isi)
+
+    def json(self):
+        return self.isi
+
+
+def server_palsu(kode_gemini):
+    """requests.post palsu: Gemini menjawab dengan kode_gemini, Qwen lokal selalu menjawab 'Jawaban Qwen'."""
+    def post(url, json=None, headers=None, timeout=None):
+        if "generativelanguage" in url:
+            return JawabanPalsu(kode_gemini, {"candidates": [{"content": {"parts": [{"text": "Jawaban Gemini"}]}}]})
+        return JawabanPalsu(200, {"choices": [{"message": {"content": "Jawaban Qwen"}}]})
+    return post
+
+
+def test_format_pesan_gemini():
+    sistem, contents = ai.ubah_ke_format_gemini([{"role": "system", "content": "Aturan"},
+                                                  {"role": "user", "content": "Halo"},
+                                                  {"role": "assistant", "content": "Hai"}])
+    assert sistem == "Aturan"
+    assert [c["role"] for c in contents] == ["user", "model"] and contents[1]["parts"][0]["text"] == "Hai"
+
+
+def test_gemini_utama_lalu_qwen_jika_limit():
+    asli = ai.requests.post
+    ai.baca_file_secrets = lambda: {"GEMINI_API_KEY": "kunci-tes"}
+    pesan = [{"role": "user", "content": "Halo"}]
+    try:
+        ai.requests.post = server_palsu(200)
+        assert ai.minta_ai(pesan) == ("Jawaban Gemini", ai.NAMA_GEMINI, "")      
+        ai.requests.post = server_palsu(429)
+        teks, sumber, catatan = ai.minta_ai(pesan)                                
+        assert teks == "Jawaban Qwen" and sumber == ai.NAMA_QWEN and "limit" in catatan
+    finally:
+        ai.requests.post = asli
+
+
 if __name__ == "__main__":
     print("Selesai. Gagal:", jalankan_tes(globals()))
