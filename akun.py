@@ -74,3 +74,30 @@ def login(nama, password, path=FILE_USERS):
     if data[asli] != password:
         raise ValueError("Password salah.")
     return asli
+
+
+def ganti_nama(nama_lama, nama_baru, password, path=FILE_USERS):
+    data = muat_users(path)
+    if nama_lama not in data or data[nama_lama] != password:
+        raise ValueError("Password salah.")
+    nama_baru = cek_nama(nama_baru)
+    if nama_baru == nama_lama:
+        raise ValueError("Nama baru sama dengan nama sekarang.")
+    lain = cari_nama(data, nama_baru)
+    if lain is not None and lain != nama_lama:
+        raise ValueError(f"Nama '{nama_baru}' sudah dipakai. Pilih nama lain.")
+    data[nama_baru] = data.pop(nama_lama)
+    simpan_users(data, path)
+    return nama_baru
+
+def ganti_password(nama, password_lama, password_baru, ulang, path=FILE_USERS):
+    data = muat_users(path)
+    if nama not in data or data[nama] != password_lama:
+        raise ValueError("Password lama salah.")
+    cek_password(password_baru)
+    if password_baru != ulang:
+        raise ValueError("Ulangi password baru dengan benar, kedua password belum sama.")
+    if password_baru == password_lama:
+        raise ValueError("Password baru sama dengan password lama.")
+    data[nama] = password_baru
+    simpan_users(data, path)
