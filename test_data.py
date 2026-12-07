@@ -160,6 +160,27 @@ def test_riwayat():
     milik = riwayat.daftar("Cici", path)
     assert len(milik) == riwayat.MAKS_PER_PENGGUNA
     assert milik[0]["id"] == "122" and milik[-1]["id"] == "103" 
-    
+
+def test_ekspor_json_excel():
+    import ekspor
+    hasil = contoh_hasil()
+    hasil["chat"] = [{"role": "user", "content": "rahasia chat"}]
+    isi_json = ekspor.ke_json(ekspor.data_untuk_json(hasil))
+    assert b"Lari pagi" in isi_json and b"rahasia chat" not in isi_json      # chat tidak ikut diekspor
+    assert ekspor.ke_excel(hasil)[:2] == b"PK"                                # file .xlsx diawali "PK"
+    assert "skor_dalam_ruangan" in ekspor.tabel_cuaca(hasil).columns
+    assert ekspor.nama_file_aman("tide Yogyakarta/../2026") == "tide_Yogyakarta____2026"
+
+
+def test_ekspor_pdf():
+    import ekspor
+    hasil = contoh_hasil()
+    assert ekspor.bersih_latin("**Halo** – 30 °C ’ok’ 😀") == "Halo - 30 °C 'ok' ?"
+    assert ekspor.ke_pdf(hasil)[:4] == b"%PDF"
+    hasil["saran"] = "- Lari jam 07:00 – bawa air 😀"
+    hasil["sumber"] = "Qwen 3.5-4B lokal"
+    assert ekspor.ke_pdf(hasil)[:4] == b"%PDF"
+
+
 if __name__ == "__main__":
     print("Selesai. Gagal:", jalankan_tes(globals()))
