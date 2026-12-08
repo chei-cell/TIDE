@@ -49,4 +49,3 @@ with kanan:
         except ValueError as e:
             st.error(str(e))
 
-st.caption("Catatan: password disimpan apa adanya di users.json (belum dienkripsi).")
