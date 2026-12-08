@@ -16,6 +16,15 @@ st.caption(f"Rentang hari {hasil['jam_mulai']}-{hasil['jam_selesai']}. Dibuat {h
 c = hasil["cuaca"]
 st.markdown("### ☁️ Ringkasan cuaca")
 st.info(c["teks"])
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetricValue"] { font-size: 1.3rem !important; }
+    [data-testid="stMetricValue"] > div { white-space: normal !important; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("Kondisi umum", c["kondisi_umum"])
 m2.metric("Suhu", f"{c['suhu_min']}-{c['suhu_maks']} °C")
