@@ -49,10 +49,9 @@ for t in hasil["tidak_terjadwal"]:
              f"{t['alasan']} Coba kurangi durasi atau perpanjang jam selesai.")
 
 st.markdown("### 📈 Grafik")
-ka, kb = st.columns([3, 2])
-with ka:
-    grafik.tampilkan(grafik.grafik_cuaca(hasil))
-with kb:
+grafik.tampilkan(grafik.grafik_cuaca(hasil))
+_, tengah, _ = st.columns([1, 3, 1])
+with tengah:
     grafik.tampilkan(grafik.grafik_pie(hasil))
 
 st.markdown("### 💡 Penjelasan dan saran AI")

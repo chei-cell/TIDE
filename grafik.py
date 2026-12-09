@@ -54,7 +54,8 @@ def grafik_cuaca(hasil):
     gaya(ax1)
     ax2.plot(jam, hujan, marker="o", markersize=4, linewidth=2, color=BIRU)
     ax2.set_ylabel("Peluang hujan (%)", color=TEKS)
-    ax2.set_ylim(0, 100)
+    ax2.set_ylim(-5, 108)
+    ax2.set_yticks(range(0, 101, 20))
     ax2.set_xlabel("Jam", color=TEKS)
     ax2.set_xticks(range(0, 25, 2))
     ax2.set_xlim(-0.5, 24)
@@ -89,12 +90,14 @@ def grafik_pie(hasil):
             nomor += 1
         label.append(f"{d['label'][:22]}\n{teks_durasi(d['menit'])}")
 
-    fig, ax = plt.subplots(figsize=(6.5, 5))
+    fig, ax = plt.subplots(figsize=(8, 4.5))
     fig.patch.set_facecolor(LATAR)
-    ax.pie(nilai, labels=label, colors=warna, startangle=90, counterclock=False,
+    potongan, _, _ = ax.pie(nilai, colors=warna, startangle=90, counterclock=False,
            autopct=lambda p: f"{p:.0f}%" if p >= 5 else "", pctdistance=0.72,
            wedgeprops={"edgecolor": LATAR, "linewidth": 2},
            textprops={"color": TEKS, "fontsize": 9})
+    ax.legend(potongan, label, loc="center left", bbox_to_anchor=(1, 0.5),
+              frameon=False, fontsize=9, labelcolor=TEKS)
     ax.set_title(f"Pembagian waktu {hasil['jam_mulai']}-{hasil['jam_selesai']}", color=TEKS, loc="left")
     ax.axis("equal")
     fig.tight_layout()
